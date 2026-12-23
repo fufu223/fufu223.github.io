@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUpRight, Copy, Link2, X } from 'lucide-react'
+import { ArrowUpRight, Copy, Globe, Link2, X } from 'lucide-react'
 import type { ProjectItem } from '../data/githubSnapshot'
 import { Dialog } from './Dialog'
 import { Toast, type Notice } from './Toast'
@@ -47,7 +47,14 @@ export function ProjectDrawer({ project, onClose }: { project: ProjectItem, onCl
         </>}
       </div>
       <div className="drawer-actions flex flex-wrap gap-3">
-        <a className="btn solid" href={project.url} target="_blank" rel="noreferrer">前往 GitHub <ArrowUpRight size={16} /></a>
+        {project.pageUrl && (
+          <a className="btn solid drawer-page-btn" href={project.pageUrl} target="_blank" rel="noreferrer" data-action="page">
+            <Globe size={16} />访问在线页面<ArrowUpRight size={16} />
+          </a>
+        )}
+        <a className={project.pageUrl ? 'btn' : 'btn solid'} href={project.url} target="_blank" rel="noreferrer" data-action="github">
+          前往 GitHub <ArrowUpRight size={16} />
+        </a>
         <button className="btn" onClick={() => copy(project.url, '链接')}><Link2 size={16} />复制链接</button>
       </div>
       {notice && <Toast notice={notice} clear={() => setNotice(undefined)} />}

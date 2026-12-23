@@ -117,8 +117,11 @@ dialog::backdrop { background: var(--text-primary); opacity: .35; }
 .topics li { border: 1px solid var(--border-default); padding: 3px 8px; font: 13px/1.5 var(--font-mono); color: var(--text-secondary); overflow-wrap: anywhere; }
 .drawer-actions { padding: 20px 28px; border-top: 1px solid var(--border-default); margin-top: auto; }
 .drawer-actions .btn { flex-grow: 1; padding: 0 12px; }
+.drawer-page-btn { flex-basis: 100%; }
+.drawer-page-btn ~ .btn { flex-basis: 0; }
 .toast, .island { background: var(--text-primary); color: var(--accent-foreground); font-size: 14px; animation: drop 220ms ease-out; }
 .toast { position: fixed; bottom: 94px; right: 20px; padding: 12px 18px; max-width: calc(100% - 40px); pointer-events: none; }
+.drawer-actions:has(.drawer-page-btn) + .toast { bottom: 148px; }
 .toast svg { color: var(--status-success); }
 .toast .warning { color: var(--status-warning); }
 

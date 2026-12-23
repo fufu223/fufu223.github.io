@@ -82,6 +82,8 @@
 3. **右侧滑出项目详情抽屉（Slide-over Drawer）**
    - 宽度 `min(440px, 100vw)`，暖纸底 `#F7F5F0` + 左侧 `1px` 细边，点击遮罩或 `ESC` 关闭并归还焦点。
    - 展示：类型眉标、完整项目名、完整中文描述、2×2 元信息格（主要语言、最近更新、版本号/类型、仓库状态）、**快速命令框 + 一键复制按钮**（复制后底部弹出轻量 Toast 回执）、Topics 标签、底部「前往 GitHub ↗」与「复制链接」按钮。
+   - 已部署 GitHub Pages 的项目增加通栏主按钮「访问在线页面」，在新标签页打开；第二行是等宽的「前往 GitHub」与「复制链接」描边按钮，复制的仍是 GitHub 地址。未部署项目保留原单行双按钮，不留占位。首页不增加入口。
+   - 同步只使用仓库列表已有字段。仅当 `has_pages === true` 时，依次选择有效且不指向 GitHub 仓库的 HTTP(S) `homepage`、快照 `pageUrl`、标准用户或项目 Pages 地址。
 4. **单区引导空态**
    - 当筛选无命中时，在目录区展示清晰单区提示文案 + 「显示全部」一键重置按钮。
 5. **无障碍与动效降级**
@@ -110,6 +112,7 @@ export interface ProjectItem {
   fork: boolean;
   updatedAt: string;
   url: string;
+  pageUrl?: string;
   cmd: string;
   description: string;
   topics: string[];
@@ -169,6 +172,7 @@ export const PROJECTS_SNAPSHOT: ProjectItem[] = [
     fork: false,
     updatedAt: "2026-12",
     url: "https://github.com/fufu223/ai-orchestrator",
+    pageUrl: "https://fufu223.github.io/ai-orchestrator/",
     cmd: "git clone https://github.com/fufu223/ai-orchestrator.git",
     description: "本机 Codex 多模型任务编排、项目角色分工和跨会话恢复工具。",
     topics: ["codex", "multi-model", "orchestration"],
@@ -229,6 +233,7 @@ export const PROJECTS_SNAPSHOT: ProjectItem[] = [
     fork: false,
     updatedAt: "2026-06",
     url: "https://github.com/fufu223/knowledge-base",
+    pageUrl: "https://fufu223.github.io/knowledge-base/",
     cmd: "git clone https://github.com/fufu223/knowledge-base.git",
     description: "个人技术知识库与样式体系沉淀。",
     topics: ["knowledge-base", "css", "notes"],
@@ -244,6 +249,7 @@ export const PROJECTS_SNAPSHOT: ProjectItem[] = [
     fork: false,
     updatedAt: "2025-04",
     url: "https://github.com/fufu223/vue3-fu-component",
+    pageUrl: "https://fufu223.github.io/vue3-fu-component/",
     cmd: "git clone https://github.com/fufu223/vue3-fu-component.git",
     description: "基于 Vue 3 的自定义组件封装与常见 UI 二次封装合集。",
     topics: ["vue3", "components", "ui-library"],
@@ -259,6 +265,7 @@ export const PROJECTS_SNAPSHOT: ProjectItem[] = [
     fork: false,
     updatedAt: "2024-07",
     url: "https://github.com/fufu223/dark-flame-master",
+    pageUrl: "https://fufu223.github.io/dark-flame-master/",
     cmd: "git clone https://github.com/fufu223/dark-flame-master.git",
     description: "一起寻找不可视境界线吧。",
     topics: ["html", "creative"],

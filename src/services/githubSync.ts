@@ -11,6 +11,24 @@ interface Repo {
   fork: boolean
   topics?: string[]
   archived: boolean
+  has_pages?: boolean
+  homepage?: string | null
+}
+
+function resolvePageUrl(repo: Repo, known?: ProjectItem): string | undefined {
+  if (repo.has_pages !== true) return undefined
+
+  const homepage = repo.homepage?.trim()
+  if (homepage && /^https?:\/\//i.test(homepage) && URL.canParse(homepage)) {
+    const { hostname } = new URL(homepage)
+    if (!/^(www\.)?github\.com\.?$/i.test(hostname)) return homepage
+  }
+  if (known?.pageUrl) return known.pageUrl
+
+  const host = `${PROFILE_SNAPSHOT.login}.github.io`
+  return repo.name.toLowerCase() === host.toLowerCase()
+    ? `https://${host}/`
+    : `https://${host}/${encodeURIComponent(repo.name)}/`
 }
 
 function toProject(repo: Repo): ProjectItem {
@@ -32,6 +50,7 @@ function toProject(repo: Repo): ProjectItem {
     archived: repo.archived,
     updatedAt: repo.updated_at.slice(0, 7),
     url,
+    pageUrl: resolvePageUrl(repo, known),
     cmd: `git clone ${url}.git`,
     description: known?.description || repo.description || '暂无项目简介。',
     topics,

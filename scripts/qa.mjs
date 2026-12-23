@@ -50,6 +50,12 @@ async function run(width, height, mobile) {
   })
   const button = name => page.getByRole('button', { name, exact: true })
   const rows = page.locator('.repo')
+  const pageLink = page.locator('.drawer a[data-action="page"]')
+  const githubLink = page.locator('.drawer a[data-action="github"]')
+  const openRepo = async repo => {
+    await rows.getByText(repo, { exact: true }).click()
+    await page.getByRole('heading', { name: repo, exact: true }).waitFor()
+  }
   const key = k => page.keyboard.press(k)
   const focused = locator => locator.evaluate(el => el === document.activeElement)
   const sync = async (status, acceptFallback = false) => {
@@ -76,6 +82,21 @@ async function run(width, height, mobile) {
   }
   await rows.first().click()
   await page.getByRole('dialog').waitFor()
+  await page.getByRole('link', { name: '访问在线页面' }).waitFor()
+  assert.equal(await pageLink.getAttribute('href'), 'https://fufu223.github.io/ai-orchestrator/')
+  assert.equal(await pageLink.getAttribute('target'), '_blank')
+  assert.equal(await pageLink.getAttribute('rel'), 'noreferrer')
+  await checkLayout(page, `${name}-drawer-pages`)
+  const [online, github, copy] = await page.locator('.drawer-actions .btn').evaluateAll(buttons =>
+    buttons.map(btn => btn.getBoundingClientRect().toJSON()))
+  assert.ok(online.bottom < github.top && github.top === copy.top)
+  assert.equal(online.left, github.left)
+  assert.equal(online.right, copy.right)
+  assert.equal(github.width, copy.width)
+  assert.equal(await githubLink.getAttribute('href'), 'https://github.com/fufu223/ai-orchestrator')
+  await button('复制链接').click()
+  await page.getByText('链接已复制').waitFor()
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await githubLink.getAttribute('href'))
   await key('Escape')
   assert.ok(await focused(rows.first()))
   await key('Control+k')
@@ -112,8 +133,11 @@ async function run(width, height, mobile) {
   assert.ok(await focused(button('检索')))
   await page.locator('.work').first().click()
   await checkLayout(page, `${name}-drawer`)
+  assert.equal(await pageLink.count(), 0)
+  assert.equal(await page.locator('.drawer-actions .btn').count(), 2)
+  assert.ok(await githubLink.evaluate(link => link.classList.contains('solid')))
   for (const label of ['命令', '链接']) {
-    const value = label === '命令' ? 'npm i @fufu223/agent-governance-framework' : await page.locator('.drawer a').getAttribute('href')
+    const value = label === '命令' ? 'npm i @fufu223/agent-governance-framework' : await githubLink.getAttribute('href')
     await button(`复制${label}`).click()
     await page.getByText(`${label}已复制`).waitFor()
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), value)
@@ -124,6 +148,11 @@ async function run(width, height, mobile) {
   assert.deepEqual(errors, [])
   assert.deepEqual(network, [])
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const repo of ['knowledge-base', 'vue3-fu-component', 'dark-flame-master']) {
+    await openRepo(repo)
+    assert.equal(await pageLink.getAttribute('href'), `https://fufu223.github.io/${repo}/`)
+    await key('Escape')
+  }
   if (process.argv.includes('--live')) {
     const responses = []
     const capture = response => { if ([base, repos].includes(response.url())) responses.push(response) }
@@ -150,12 +179,42 @@ async function run(width, height, mobile) {
     network.length = 0
     await button('关闭同步提示').click()
   }
-  await page.route(base, route => route.fulfill({ json: { login: 'fufu223', public_repos: 1 } }))
-  await page.route(repos, route => route.fulfill({ json: [{ name: 'only-tool', updated_at: '2026-12-21', fork: false }] }))
+  const generatedUrl = 'https://fufu223.github.io/sample-tool/'
+  const cases = [
+    { name: 'sample-tool', has_pages: true, homepage: '', expected: generatedUrl },
+    { name: 'FUFU223.github.io', has_pages: true, homepage: null, expected: 'https://fufu223.github.io/' },
+    { name: 'knowledge-base', has_pages: true, homepage: '  https://docs.example.org/  ', expected: 'https://docs.example.org/' },
+    { name: 'ai-orchestrator', has_pages: true, homepage: 'https://github.com/fufu223/ai-orchestrator', expected: 'https://fufu223.github.io/ai-orchestrator/' },
+    { name: 'invalid', has_pages: true, homepage: 'https://[', expected: 'https://fufu223.github.io/invalid/' },
+    { name: 'dark-flame-master', has_pages: false, homepage: 'https://example.org/' },
+    { name: 'vue3-fu-component', homepage: 'https://example.org/' },
+  ]
+  let fixtures = cases.map(({ expected, ...repo }) => ({ ...repo, updated_at: '2026-12-21', fork: false }))
+  await page.route(base, route => route.fulfill({ json: { login: 'fufu223', public_repos: fixtures.length } }))
+  await page.route(repos, route => route.fulfill({ json: fixtures }))
   await sync('success')
+  await button('关闭同步提示').click()
+  for (const { name: repo, expected } of cases) {
+    await openRepo(repo)
+    if (expected) assert.equal(await pageLink.getAttribute('href'), expected)
+    else assert.equal(await pageLink.count(), 0)
+    if (expected === generatedUrl) {
+      await page.context().route(generatedUrl, route => route.fulfill({ contentType: 'text/html', body: 'Pages' }))
+      const [tab] = await Promise.all([page.waitForEvent('popup'), pageLink.click()])
+      assert.equal(tab.url(), generatedUrl)
+      await tab.close()
+    }
+    await key('Escape')
+  }
+  fixtures = [{ name: 'only-tool', updated_at: '2026-12-21', fork: false, has_pages: false, homepage: 'https://github.com/fufu223/only-tool' }]
+  await sync('success')
+  await button('关闭同步提示').click()
   await button('前端与桌面').click()
   await button('显示全部').click()
   assert.equal(await rows.count(), 1)
+  await openRepo('only-tool')
+  assert.equal(await pageLink.count(), 0)
+  await key('Escape')
   await page.route(repos, route => route.fulfill({ status: 403, json: {} }))
   await sync('limited')
   assert.equal(await rows.count(), 1)

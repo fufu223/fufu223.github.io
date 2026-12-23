@@ -11,6 +11,7 @@ export interface ProjectItem {
   archived?: boolean;
   updatedAt: string;
   url: string;
+  pageUrl?: string;
   cmd: string;
   description: string;
   topics: string[];
@@ -70,6 +71,7 @@ export const PROJECTS_SNAPSHOT: ProjectItem[] = [
     fork: false,
     updatedAt: "2026-12",
     url: "https://github.com/fufu223/ai-orchestrator",
+    pageUrl: "https://fufu223.github.io/ai-orchestrator/",
     cmd: "git clone https://github.com/fufu223/ai-orchestrator.git",
     description: "本机 Codex 多模型任务编排、项目角色分工和跨会话恢复工具。",
     topics: ["codex", "multi-model", "orchestration"],
@@ -130,6 +132,7 @@ export const PROJECTS_SNAPSHOT: ProjectItem[] = [
     fork: false,
     updatedAt: "2026-06",
     url: "https://github.com/fufu223/knowledge-base",
+    pageUrl: "https://fufu223.github.io/knowledge-base/",
     cmd: "git clone https://github.com/fufu223/knowledge-base.git",
     description: "个人技术知识库与样式体系沉淀。",
     topics: ["knowledge-base", "css", "notes"],
@@ -145,6 +148,7 @@ export const PROJECTS_SNAPSHOT: ProjectItem[] = [
     fork: false,
     updatedAt: "2025-04",
     url: "https://github.com/fufu223/vue3-fu-component",
+    pageUrl: "https://fufu223.github.io/vue3-fu-component/",
     cmd: "git clone https://github.com/fufu223/vue3-fu-component.git",
     description: "基于 Vue 3 的自定义组件封装与常见 UI 二次封装合集。",
     topics: ["vue3", "components", "ui-library"],
@@ -160,6 +164,7 @@ export const PROJECTS_SNAPSHOT: ProjectItem[] = [
     fork: false,
     updatedAt: "2024-07",
     url: "https://github.com/fufu223/dark-flame-master",
+    pageUrl: "https://fufu223.github.io/dark-flame-master/",
     cmd: "git clone https://github.com/fufu223/dark-flame-master.git",
     description: "一起寻找不可视境界线吧。",
     topics: ["html", "creative"],
