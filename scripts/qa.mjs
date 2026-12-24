@@ -71,19 +71,19 @@ async function run(width, height, mobile) {
   await rows.first().waitFor()
   await checkLayout(page, name, true)
   assert.equal(await page.locator('.work').count(), 2)
-  assert.equal(await rows.count(), 7)
+  assert.equal(await rows.count(), 9)
   assert.equal(await page.locator('.site-footer').count(), 1)
   await button('含 FORK').click()
-  assert.equal(await rows.count(), 9)
+  assert.equal(await rows.count(), 11)
   await button('含 FORK').click()
-  for (const [category, count] of [['AI', 3], ['工具', 2], ['前端与桌面', 4], ['全部', 7]]) {
+  for (const [category, count] of [['AI', 4], ['工具', 2], ['前端与桌面', 5], ['全部', 9]]) {
     await button(category).click()
     assert.equal(await rows.count(), count)
   }
   await rows.first().click()
   await page.getByRole('dialog').waitFor()
   await page.getByRole('link', { name: '访问在线页面' }).waitFor()
-  assert.equal(await pageLink.getAttribute('href'), 'https://fufu223.github.io/ai-orchestrator/')
+  assert.equal(await pageLink.getAttribute('href'), 'https://fufu223.github.io/')
   assert.equal(await pageLink.getAttribute('target'), '_blank')
   assert.equal(await pageLink.getAttribute('rel'), 'noreferrer')
   await checkLayout(page, `${name}-drawer-pages`)
@@ -93,7 +93,7 @@ async function run(width, height, mobile) {
   assert.equal(online.left, github.left)
   assert.equal(online.right, copy.right)
   assert.equal(github.width, copy.width)
-  assert.equal(await githubLink.getAttribute('href'), 'https://github.com/fufu223/ai-orchestrator')
+  assert.equal(await githubLink.getAttribute('href'), 'https://github.com/fufu223/fufu223.github.io')
   await button('复制链接').click()
   await page.getByText('链接已复制').waitFor()
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await githubLink.getAttribute('href'))
@@ -109,7 +109,7 @@ async function run(width, height, mobile) {
   await key('Control+k')
   await input.waitFor()
   assert.ok(await focused(input))
-  assert.equal(await page.getByRole('option').count(), 11)
+  assert.equal(await page.getByRole('option').count(), 13)
   await key('ArrowDown')
   assert.equal(await input.getAttribute('aria-activedescendant'), 'result-1')
   await key('ArrowUp')
@@ -148,11 +148,43 @@ async function run(width, height, mobile) {
   assert.deepEqual(errors, [])
   assert.deepEqual(network, [])
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  for (const repo of ['knowledge-base', 'vue3-fu-component', 'dark-flame-master']) {
+  for (const repo of ['knowledge-base', 'dark-flame-master']) {
     await openRepo(repo)
     assert.equal(await pageLink.getAttribute('href'), `https://fufu223.github.io/${repo}/`)
     await key('Escape')
   }
+  await openRepo('vue3-fu-component')
+  assert.equal(await pageLink.count(), 0)
+  await key('Escape')
+  await openRepo('agent-governance')
+  assert.equal(await pageLink.count(), 0)
+  assert.equal(await page.locator('.drawer-actions .btn').count(), 2)
+  await key('Escape')
+  const atelierCard = page.locator('.work').filter({ hasText: 'fufu-atelier' })
+  await atelierCard.click()
+  await page.getByRole('heading', { name: 'fufu-atelier', exact: true }).waitFor()
+  assert.equal(await pageLink.getAttribute('href'), 'https://fufu223.github.io/fufu-atelier/')
+  assert.equal(await pageLink.getAttribute('target'), '_blank')
+  assert.equal(await pageLink.getAttribute('rel'), 'noreferrer')
+  assert.equal(await page.locator('.drawer-actions .btn').count(), 3)
+  const [featuredOnline, featuredGithub, featuredCopy] = await page.locator('.drawer-actions .btn').evaluateAll(buttons =>
+    buttons.map(btn => btn.getBoundingClientRect().toJSON()))
+  assert.ok(featuredOnline.bottom < featuredGithub.top && featuredGithub.top === featuredCopy.top)
+  assert.equal(featuredOnline.left, featuredGithub.left)
+  assert.equal(featuredOnline.right, featuredCopy.right)
+  assert.equal(featuredGithub.width, featuredCopy.width)
+  await button('复制命令').click()
+  const toast = page.locator('.toast')
+  await toast.waitFor()
+  const [toastBottom, actionsTop] = await page.evaluate(() => [
+    document.querySelector('.toast').getBoundingClientRect().bottom,
+    document.querySelector('.drawer-actions').getBoundingClientRect().top,
+  ])
+  assert.ok(toastBottom <= actionsTop, `toast ${toastBottom} must stay above drawer actions ${actionsTop}`)
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'git clone https://github.com/fufu223/fufu-atelier.git')
+  await checkLayout(page, `${name}-featured-drawer-pages`)
+  await key('Escape')
+  assert.ok(await focused(atelierCard))
   if (process.argv.includes('--live')) {
     const responses = []
     const capture = response => { if ([base, repos].includes(response.url())) responses.push(response) }
@@ -172,8 +204,8 @@ async function run(width, height, mobile) {
     } else {
       assert.equal(state, 'limited')
       assert.ok(responses.some(r => [403, 429].includes(r.status())))
-      assert.equal(await rows.count(), 7)
-      assert.match(await page.locator('.profile').innerText(), /10 PUBLIC REPOS/)
+      assert.equal(await rows.count(), 9)
+      assert.match(await page.locator('.profile').innerText(), /12 PUBLIC REPOS/)
       console.log('GitHub API returned', responses.map(r => r.status()).join(', ') || 'no response', '; verified snapshot fallback')
     }
     network.length = 0

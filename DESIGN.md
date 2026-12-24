@@ -60,7 +60,7 @@
    - 右：`01 精选`、`02 目录`、`检索`按钮（唤起 `⌘K` 面板）、`同步`黑底直角按钮（触发灵动岛同步）
 2. **沉静双栏 Hero**
    - 左栏：朱砂橙眉标 `PORTFOLIO · GITHUB.COM/FUFU223` + 主标题 `漆黑烈焰使`（`48px`、`font-extrabold`）+ 简介 + 两个直角按钮（黑底主按钮 `NPM 核心包 ↗`、描边次按钮 `GITHUB`）
-   - 右栏（宽 `220px`，移动端自动下移左对齐）：`84×84` 方正头像（`1px solid #141413`，`object-cover`）+ 等宽三行档案（`@FUFU223` / `10 PUBLIC REPOS` / `1 NPM PACKAGE`）
+   - 右栏（宽 `220px`，移动端自动下移左对齐）：`84×84` 方正头像（`1px solid #141413`，`object-cover`）+ 等宽三行档案（`@FUFU223` / `12 PUBLIC REPOS` / `1 NPM PACKAGE`）
 3. **`01 精选交付 / FEATURED`**
    - 顶部 `1px solid #141413` 强细线，内部 2 列等宽无框画廊（中间 1 条竖向细线分隔，移动端降为单列上下分隔）。
    - 展示 2 项核心作品：`@fufu223/agent-governance-framework`（`01.1 · NPM PACKAGE`）与 `fufu-atelier`（`01.2 · REPOSITORY`）。
@@ -68,7 +68,7 @@
 4. **`02 开源目录 / INDEX`**
    - 标题右侧放轻量 `含 FORK` 直角开关按钮（默认关闭，开启后反白黑底）。
    - 下方一行等宽下划线分类 Tab：`全部` / `AI` / `工具` / `前端与桌面`（激活态底部 `2px solid #D94625`）。
-   - **去重规则**：「全部」视图下自动隐藏上方精选区已展示的 2 项（默认展示其余 7 个原创仓库，开 Fork 后 9 个）；切换到具体分类 Tab 时展示该分类全部命中项目。
+   - **去重规则**：「全部」视图下自动隐藏上方精选区已展示的 2 项（默认展示其余 9 个原创仓库，开 Fork 后 11 个）；切换到具体分类 Tab 时展示该分类全部命中项目。
    - **细线单列目录**：`5 列对齐`（`36px 序号` / `240px 项目名` / `1fr 单行省略简介` / `92px 大写语言` / `76px 年月`），移动端折叠简介与日期，仅保留序号 + 项目名 + 语言，绝不横向溢出。
 
 ### 3.2 核心微交互（必须真实可用）
@@ -98,6 +98,8 @@
 ## 4. 真实数据快照（直接写入 `src/data/githubSnapshot.ts`）
 
 > 头像请下载至 `public/avatar.jpg`（源地址：`https://avatars.githubusercontent.com/u/76558554?v=4&s=400`），避免离线或网络波动破图。
+>
+> 快照共 13 项（1 个 npm Package + 12 个公开仓库），其中 5 项写入实时可达的 `pageUrl`：`fufu-atelier`、`fufu223.github.io`、`ai-orchestrator`、`knowledge-base`、`dark-flame-master`。`vue3-fu-component` 虽在 API 中 `has_pages=true`，但实测 Pages 地址返回 404，因此不写入快照并单独提醒；只在运行时同步仍会按现有 `resolvePageUrl` 规则生成其地址。
 
 ```ts
 export interface ProjectItem {
@@ -110,6 +112,7 @@ export interface ProjectItem {
   version?: string;
   featured: boolean;
   fork: boolean;
+  archived?: boolean;
   updatedAt: string;
   url: string;
   pageUrl?: string;
@@ -125,7 +128,7 @@ export const PROFILE_SNAPSHOT = {
   avatarUrl: "/avatar.jpg",
   githubUrl: "https://github.com/fufu223",
   packageUrl: "https://github.com/fufu223/agent-governance/pkgs/npm/agent-governance-framework",
-  publicRepos: 10,
+  publicRepos: 12,
   packagesCount: 1,
 };
 
@@ -152,14 +155,46 @@ export const PROJECTS_SNAPSHOT: ProjectItem[] = [
     shortName: "fufu-atelier",
     type: "Repository",
     group: "AI",
-    language: "JavaScript",
+    language: "TypeScript",
     featured: true,
     fork: false,
     updatedAt: "2026-12",
     url: "https://github.com/fufu223/fufu-atelier",
+    pageUrl: "https://fufu223.github.io/fufu-atelier/",
     cmd: "git clone https://github.com/fufu223/fufu-atelier.git",
     description: "跨客户端 AI 前端设计工作流（Skill + MCP 适配器 + 1440px/390px CDP 质检），兼容 Antigravity、Codex、DSH 与 Claude Code。",
     topics: ["skill", "mcp", "frontend-workflow", "cdp-qa"],
+  },
+  {
+    id: "fufu223.github.io",
+    name: "fufu223.github.io",
+    shortName: "fufu223.github.io",
+    type: "Repository",
+    group: "UI",
+    language: "TypeScript",
+    featured: false,
+    fork: false,
+    updatedAt: "2026-12",
+    url: "https://github.com/fufu223/fufu223.github.io",
+    pageUrl: "https://fufu223.github.io/",
+    cmd: "git clone https://github.com/fufu223/fufu223.github.io.git",
+    description: "漆黑烈焰使 (fufu223) 个人开源主页 — 瑞士画廊暖纸风",
+    topics: [],
+  },
+  {
+    id: "agent-governance",
+    name: "agent-governance",
+    shortName: "agent-governance",
+    type: "Repository",
+    group: "AI",
+    language: "HTML",
+    featured: false,
+    fork: false,
+    updatedAt: "2026-12",
+    url: "https://github.com/fufu223/agent-governance",
+    cmd: "git clone https://github.com/fufu223/agent-governance.git",
+    description: "Agent 工程治理框架：项目初始化、规则校验、技能分发与 Git 提交检查",
+    topics: [],
   },
   {
     id: "ai-orchestrator",
@@ -201,11 +236,11 @@ export const PROJECTS_SNAPSHOT: ProjectItem[] = [
     language: "C#",
     featured: false,
     fork: false,
-    updatedAt: "2026-12",
+    updatedAt: "2026-11",
     url: "https://github.com/fufu223/sakura-gallery",
     cmd: "git clone https://github.com/fufu223/sakura-gallery.git",
-    description: "映集 · Windows 本地私人藏馆：只读浏览图片、番剧、EPUB 与音频，画集艺术室含四路由策展与晴空/星夜双外观（WPF · .NET 8）。",
-    topics: ["desktop-app", "csharp", "anime", "dotnet", "wpf"],
+    description: "映集 · Windows 本地私人藏馆：只读浏览图片、番剧、EPUB 与音频，画集艺术室含四路由策展、壁纸详情页与晴空/星夜双外观（WPF · .NET 8）。",
+    topics: ["desktop-app", "csharp", "anime", "dotnet", "wpf", "image-gallery", "wallpaper-gallery", "windows-desktop"],
   },
   {
     id: "fs-data-compare",
@@ -247,9 +282,8 @@ export const PROJECTS_SNAPSHOT: ProjectItem[] = [
     language: "Vue",
     featured: false,
     fork: false,
-    updatedAt: "2025-04",
+    updatedAt: "2024-07",
     url: "https://github.com/fufu223/vue3-fu-component",
-    pageUrl: "https://fufu223.github.io/vue3-fu-component/",
     cmd: "git clone https://github.com/fufu223/vue3-fu-component.git",
     description: "基于 Vue 3 的自定义组件封装与常见 UI 二次封装合集。",
     topics: ["vue3", "components", "ui-library"],
